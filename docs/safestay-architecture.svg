@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1320" viewBox="0 0 1800 1320" role="img" aria-labelledby="title desc">
+  <title id="title">SafeStay codebase architecture</title>
+  <desc id="desc">Diagram of the active React and TypeScript frontend, feature state and data flow, Leaflet map, external image and tile resources, Vite build pipeline, and unused legacy JSX branch.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 z" fill="#438b83" />
+    </marker>
+    <marker id="arrow-muted" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M1,1 L11,6 L1,11 z" fill="#82939d" />
+    </marker>
+    <style>
+      .title { font: 700 38px 'Segoe UI', Arial, sans-serif; fill: #183044; }
+      .subtitle { font: 400 18px 'Segoe UI', Arial, sans-serif; fill: #627681; }
+      .section { font: 700 15px 'Segoe UI', Arial, sans-serif; letter-spacing: 1.5px; fill: #16867c; }
+      .node-title { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #183044; }
+      .node-copy { font: 400 14px 'Segoe UI', Arial, sans-serif; fill: #536a78; }
+      .small { font: 400 12px 'Segoe UI', Arial, sans-serif; fill: #647985; }
+      .pill { font: 700 11px 'Segoe UI', Arial, sans-serif; letter-spacing: .8px; }
+      .panel { fill: #ffffff; stroke: #d9e5e5; stroke-width: 1.5; }
+      .active { fill: #f4fbfa; stroke: #83bdb5; stroke-width: 1.6; }
+      .feature { fill: #ffffff; stroke: #cddddd; stroke-width: 1.5; }
+      .tool { fill: #f5f8fb; stroke: #cad6df; stroke-width: 1.4; }
+      .external { fill: #fff9ed; stroke: #e7cf9e; stroke-width: 1.5; }
+      .legacy { fill: #f5f6f7; stroke: #aeb9c0; stroke-width: 1.5; stroke-dasharray: 8 6; }
+      .absent { fill: #fff5f2; stroke: #d8a49a; stroke-width: 1.5; stroke-dasharray: 7 5; }
+      .line { fill: none; stroke: #438b83; stroke-width: 2.5; marker-end: url(#arrow); }
+      .line-muted { fill: none; stroke: #82939d; stroke-width: 2; marker-end: url(#arrow-muted); }
+      .line-dashed { fill: none; stroke: #82939d; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#arrow-muted); }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1320" fill="#f3f7f7" />
+  <rect x="0" y="0" width="1800" height="12" fill="#16867c" />
+  <text x="70" y="67" class="title">SafeStay | Codebase Architecture</text>
+  <text x="72" y="99" class="subtitle">Active frontend path, feature data flow, external resources, build tooling, and legacy branch</text>
+
+  <rect x="48" y="125" width="1704" height="195" rx="16" class="panel" />
+  <text x="76" y="158" class="section">ACTIVE BROWSER ENTRY</text>
+  <rect x="78" y="183" width="310" height="98" rx="12" class="active" />
+  <text x="101" y="217" class="node-title">index.html</text>
+  <text x="101" y="243" class="node-copy">#root, metadata, Plus Jakarta Sans</text>
+  <text x="101" y="264" class="small">loads /src/main.tsx</text>
+
+  <path d="M390 232 H462" class="line" />
+  <rect x="470" y="183" width="310" height="98" rx="12" class="active" />
+  <text x="493" y="217" class="node-title">src/main.tsx</text>
+  <text x="493" y="243" class="node-copy">React createRoot + StrictMode</text>
+  <text x="493" y="264" class="small">mounts the active app</text>
+
+  <path d="M782 232 H852" class="line" />
+  <rect x="860" y="183" width="380" height="98" rx="12" class="active" />
+  <text x="883" y="217" class="node-title">src/App.tsx</text>
+  <text x="883" y="243" class="node-copy">page branches, static listings, components</text>
+  <text x="883" y="264" class="small">React state is local to the browser</text>
+
+  <path d="M1242 232 H1312" class="line" />
+  <rect x="1320" y="183" width="390" height="98" rx="12" class="active" />
+  <text x="1343" y="217" class="node-title">React UI state</text>
+  <text x="1343" y="243" class="node-copy">page · search · filter · budget · room type</text>
+  <text x="1343" y="264" class="small">selected property · map focus</text>
+
+  <rect x="48" y="342" width="1704" height="365" rx="16" class="panel" />
+  <text x="76" y="376" class="section">LOCAL LISTING AND FEATURE FLOW</text>
+
+  <rect x="78" y="408" width="300" height="105" rx="12" class="active" />
+  <text x="101" y="442" class="node-title">CAMPUS + HOUSING</text>
+  <text x="101" y="468" class="node-copy">anchor coordinates + 9 listings</text>
+  <text x="101" y="490" class="small">hard-coded in App.tsx</text>
+
+  <rect x="78" y="541" width="300" height="105" rx="12" class="tool" />
+  <text x="101" y="576" class="node-title">Search controls</text>
+  <text x="101" y="601" class="node-copy">name · category · area · price band</text>
+  <text x="101" y="623" class="small">useState values; no API request</text>
+
+  <path d="M388 460 H450" class="line" />
+  <path d="M388 591 H425 V493 H450" class="line" />
+  <rect x="458" y="430" width="310" height="125" rx="12" class="active" />
+  <text x="482" y="467" class="node-title">useMemo filtering</text>
+  <text x="482" y="494" class="node-copy">category + text + budget + room type</text>
+  <text x="482" y="520" class="small">produces the visible listing set</text>
+  <text x="482" y="541" class="small">KES formatted with Intl.NumberFormat</text>
+
+  <path d="M778 492 H820" class="line" />
+  <rect x="828" y="430" width="840" height="82" rx="12" class="tool" />
+  <text x="853" y="464" class="node-title">visible listings</text>
+  <text x="853" y="489" class="node-copy">shared source for cards and map markers; detail uses selected state</text>
+
+  <path d="M1248 514 V535 H249 V550" class="line-muted" />
+  <path d="M1248 535 H572 V550" class="line-muted" />
+  <path d="M1248 535 H895 V550" class="line-muted" />
+  <path d="M1248 535 H1218 V550" class="line-muted" />
+  <path d="M1248 535 H1510 V550" class="line-muted" />
+
+  <rect x="78" y="550" width="290" height="112" rx="12" class="feature" />
+  <text x="99" y="584" class="node-title">Home</text>
+  <text x="99" y="610" class="node-copy">hero search + first 3 cards</text>
+  <text x="99" y="635" class="small">browse into listings</text>
+
+  <rect x="394" y="550" width="290" height="112" rx="12" class="feature" />
+  <text x="415" y="584" class="node-title">Apartments</text>
+  <text x="415" y="610" class="node-copy">search + category filters</text>
+  <text x="415" y="635" class="small">PropertyCard opens detail</text>
+
+  <rect x="710" y="550" width="290" height="112" rx="12" class="feature" />
+  <text x="731" y="584" class="node-title">Property detail</text>
+  <text x="731" y="610" class="node-copy">selected record + feature list</text>
+  <text x="731" y="635" class="small">enquiry controls are UI-only</text>
+
+  <rect x="1026" y="550" width="290" height="112" rx="12" class="feature" />
+  <text x="1047" y="584" class="node-title">Interactive map</text>
+  <text x="1047" y="610" class="node-copy">React-Leaflet + Leaflet</text>
+  <text x="1047" y="635" class="small">markers, popups, flyTo focus</text>
+
+  <rect x="1342" y="550" width="326" height="112" rx="12" class="feature" />
+  <text x="1363" y="584" class="node-title">About + shared navigation</text>
+  <text x="1363" y="610" class="node-copy">Navbar changes page state</text>
+  <text x="1363" y="635" class="small">no URL router or auth flow</text>
+
+  <rect x="48" y="729" width="1704" height="225" rx="16" class="panel" />
+  <text x="76" y="763" class="section">IMAGE, MAP TILE, AND FONT REQUESTS</text>
+  <path d="M539 662 V779 H273 V784" class="line" />
+  <path d="M1171 662 V784" class="line" />
+
+  <rect x="78" y="792" width="390" height="125" rx="12" class="active" />
+  <text x="101" y="827" class="node-title">BuildingImage</text>
+  <text x="101" y="853" class="node-copy">CSS background-image · cover crop</text>
+  <text x="101" y="877" class="small">property imageUrl or 3 Unsplash fallbacks</text>
+  <text x="101" y="899" class="small">detail side gallery uses generic fallbacks</text>
+
+  <path d="M478 855 H550" class="line" />
+  <rect x="558" y="792" width="400" height="125" rx="12" class="external" />
+  <text x="581" y="827" class="node-title">External photo hosts</text>
+  <text x="581" y="853" class="node-copy">Google-hosted · Heri Homes · Sunset</text>
+  <text x="581" y="877" class="small">Unsplash fallback and hero background</text>
+  <text x="581" y="899" class="small">not bundled; no broken-URL recovery</text>
+
+  <rect x="1000" y="792" width="300" height="125" rx="12" class="active" />
+  <text x="1023" y="827" class="node-title">Leaflet TileLayer</text>
+  <text x="1023" y="853" class="node-copy">OpenStreetMap tile URL</text>
+  <text x="1023" y="877" class="small">browser requests map tiles</text>
+  <text x="1023" y="899" class="small">attribution shown in map</text>
+
+  <rect x="1342" y="792" width="326" height="125" rx="12" class="external" />
+  <text x="1365" y="827" class="node-title">Other browser assets</text>
+  <text x="1365" y="853" class="node-copy">Google Fonts: Plus Jakarta Sans</text>
+  <text x="1365" y="877" class="small">local logo: public/safestay-logo.png</text>
+  <text x="1365" y="899" class="small">offline photos/tiles/fonts unavailable</text>
+
+  <rect x="48" y="976" width="1704" height="160" rx="16" class="panel" />
+  <text x="76" y="1010" class="section">NPM BUILD AND QUALITY TOOLCHAIN</text>
+  <rect x="78" y="1031" width="300" height="78" rx="11" class="tool" />
+  <text x="99" y="1063" class="node-title">Vite 8</text>
+  <text x="99" y="1088" class="node-copy">dev server + static bundle</text>
+  <path d="M388 1070 H449" class="line-muted" />
+  <rect x="458" y="1031" width="322" height="78" rx="11" class="tool" />
+  <text x="479" y="1063" class="node-title">React + Tailwind plugins</text>
+  <text x="479" y="1088" class="node-copy">@vitejs/plugin-react · @tailwindcss/vite</text>
+  <path d="M790 1070 H851" class="line-muted" />
+  <rect x="860" y="1031" width="330" height="78" rx="11" class="tool" />
+  <text x="881" y="1063" class="node-title">Build checks</text>
+  <text x="881" y="1088" class="node-copy">tsc --noEmit then vite build</text>
+  <path d="M1200 1070 H1261" class="line-muted" />
+  <rect x="1270" y="1031" width="398" height="78" rx="11" class="tool" />
+  <text x="1291" y="1063" class="node-title">Other npm scripts</text>
+  <text x="1291" y="1088" class="node-copy">dev · typecheck · lint (ESLint) · preview</text>
+
+  <rect x="48" y="1158" width="1704" height="116" rx="16" class="legacy" />
+  <text x="76" y="1192" class="section" style="fill:#697b86">SEPARATE LEGACY JSX BRANCH (NOT LOADED BY index.html)</text>
+  <text x="78" y="1231" class="node-title">src/main.jsx</text>
+  <path d="M222 1225 H292" class="line-dashed" />
+  <text x="306" y="1231" class="node-title">src/App.jsx</text>
+  <path d="M438 1225 H508" class="line-dashed" />
+  <text x="522" y="1231" class="node-copy">App.css + index.css</text>
+  <text x="864" y="1231" class="small">older dark mockup · CSS-drawn building art · saved/sort controls · simulated map</text>
+  <rect x="1400" y="1203" width="286" height="42" rx="21" class="absent" />
+  <text x="1425" y="1230" class="pill" fill="#9c4a3d">NO API · DATABASE · AUTH</text>
+</svg>
