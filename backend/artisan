@@ -5,6 +5,36 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));
 
+if (PHP_OS_FAMILY === 'Windows'
+    && ($_SERVER['argv'][1] ?? null) === 'serve'
+    && stripos(PHP_BINARY, DIRECTORY_SEPARATOR.'.config'.DIRECTORY_SEPARATOR.'herd'.DIRECTORY_SEPARATOR) !== false
+    && !in_array('--no-reload', $_SERVER['argv'], true)) {
+    // Herd's child PHP process can fail to initialize extensions when Laravel
+    // filters its environment for automatic .env reloads. Keep the normal
+    // `php artisan serve` command reliable; restart manually after env changes.
+    $_SERVER['argv'][] = '--no-reload';
+    $argv[] = '--no-reload';
+}
+
+foreach ([
+    __DIR__.'/bootstrap/cache',
+    __DIR__.'/storage/framework/cache/data',
+    __DIR__.'/storage/framework/sessions',
+    __DIR__.'/storage/framework/views',
+    __DIR__.'/storage/logs',
+] as $directory) {
+    if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+        throw new RuntimeException("Unable to create Laravel runtime directory: {$directory}");
+    }
+
+    $probe = @tempnam($directory, '.safestay-write-check-');
+    if ($probe === false) {
+        throw new RuntimeException("Laravel runtime directory is not writable: {$directory}");
+    }
+
+    @unlink($probe);
+}
+
 require __DIR__.'/vendor/autoload.php';
 
 $app = require_once __DIR__.'/bootstrap/app.php';

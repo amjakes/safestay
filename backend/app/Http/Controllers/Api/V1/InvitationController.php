@@ -21,13 +21,14 @@ final class InvitationController extends Controller
     {
         $this->authorize('create', User::class);
         $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'email' => ['required', 'email'], 'role' => ['required', 'exists:roles,slug']]);
-        abort_if($data['role'] === 'platform_owner', 403, 'Platform Owner is not a tenant role.');
+        abort_unless(in_array($data['role'], ['manager', 'receptionist', 'security', 'resident'], true) || ($data['role'] === 'admin' && $request->user()->hasRole('admin')), 403, 'You cannot invite that role.');
         $plain = Str::random(64);
         $invitation = DB::transaction(function () use ($data, $request, $plain): TenantInvitation {
             TenantInvitation::where('email', Str::lower($data['email']))->whereNull('accepted_at')->delete();
             return TenantInvitation::create(['role_id' => Role::where('slug', $data['role'])->value('id'), 'invited_by' => $request->user()->id, 'email' => Str::lower($data['email']), 'name' => $data['name'], 'token_hash' => hash('sha256', $plain), 'expires_at' => now()->addDays(7)]);
         });
-        \Illuminate\Support\Facades\Notification::route('mail', Str::lower($data['email']))->notify(new \App\Notifications\AuthChallengeNotification('Your SafeStay invitation', 'Invitation token: '.$plain.'. Accept at '.config('app.url').'/api/v1/invitations/'.$plain.' before it expires.'));
+        $acceptUrl = rtrim((string) config('safestay.frontend_url'), '/').'/admin/accept-invitation?token='.urlencode($plain);
+        \Illuminate\Support\Facades\Notification::route('mail', Str::lower($data['email']))->notify(new \App\Notifications\AuthChallengeNotification('Your SafeStay invitation', 'Accept your Daystar Residence invitation at '.$acceptUrl.' before it expires.'));
         app(\App\Services\AuditLogger::class)->record('user.invited', $invitation, ['email' => $data['email'], 'role' => $data['role']], $request);
         return ApiResponse::created(['invitation' => $invitation, 'token' => $plain]);
     }

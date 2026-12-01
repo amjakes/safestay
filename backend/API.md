@@ -15,23 +15,11 @@ Base URL: `/api/v1`. All successful responses use `{ "success": true, "message":
 | POST | `/invitations/accept` | Accept token and set password plus confirmation |
 | POST | `/auth/logout` | Revoke current Sanctum token |
 | GET | `/auth/me` | Current user, role/permissions, and tenant |
-| POST | `/invitations` | Tenant admin/manager invite a tenant user; returns one-time token |
+| POST | `/invitations` or `/users` | Admin/manager invites a residence user; returns a one-time token |
 | GET/PATCH | `/users` and `/users/{id}` | Browse and update same-tenant user role/status/contact details |
 | POST | `/users/{id}/reset-credentials` | Send a one-time password reset token to that user |
 
-Use `Authorization: Bearer <token>`. There is deliberately no public account-registration route. Platform owners create a tenant and receive its initial admin invitation token as part of the tenant-creation response.
-
-## Platform administration
-
-Platform Owner only:
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/tenants` | Search and paginated tenant listing (`search`, `sort`, `direction`, `per_page`) |
-| POST | `/tenants` | Create tenant and initial admin invitation |
-| GET | `/tenants/{tenant}` | Tenant details and plan |
-| PUT/PATCH | `/tenants/{tenant}` | Update name, plan, timezone, currency, settings |
-| PATCH | `/tenants/{tenant}/status` | Set `active` or `suspended` |
+Use `Authorization: Bearer <token>`. There is deliberately no public account-registration route. The demo is preconfigured for the Daystar Residence tenant and its Admin account.
 
 ## Tenant operations
 
@@ -54,13 +42,11 @@ All tenant operations require Sanctum plus an active tenant context. The tenant 
 | Reports | `/reports/{occupancy\|revenue\|maintenance\|residents\|visitors\|incidents}` | Tenant scoped report aggregates |
 | Notifications | `/notifications`, `/notifications/{id}/read` | Tenant in-app inbox and read state |
 
-Platform Owner also has `/platform/dashboard` and CRUD operations for subscription plans at `/plans`.
-
 For list endpoints, use `search`, exact-match column filters, `sort`, `direction=asc|desc`, and `per_page` (capped at 100). Sort columns are checked against the table schema. Invalid resource paths return 404.
 
 ## Roles and authorization
 
-Seeded role slugs: `platform_owner`, `tenant_admin`, `manager`, `receptionist`, `security_officer`, and `resident`. Policies enforce tenant membership and role-sensitive writes. `role` and `permission` middleware aliases are available for route-level use. Cross-tenant rows are hidden by the tenant global scope and policies.
+Seeded role slugs: `admin`, `manager`, `receptionist`, `security`, and `resident`. Policies enforce tenant membership and role-sensitive writes. `role` and `permission` middleware aliases are available for route-level use. Cross-tenant rows are hidden by the tenant global scope and policies.
 
 ## Notifications and auditing
 

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1160" viewBox="0 0 1800 1160" role="img" aria-labelledby="title desc">
+  <title id="title">SafeStay application architecture</title>
+  <desc id="desc">Architecture diagram showing React frontend, Laravel API routes and middleware, domain controllers and services, tenant isolation, and MySQL database relationships.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08111f"/><stop offset="1" stop-color="#101d30"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#123e50"/><stop offset="1" stop-color="#102b3a"/></linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#19443d"/><stop offset="1" stop-color="#102e2b"/></linearGradient>
+    <linearGradient id="data" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#493c21"/><stop offset="1" stop-color="#322b1d"/></linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".28"/></filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1L11 6L1 11" fill="none" stroke="#8da6bd" stroke-width="1.7"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#e8f0f8}.muted{fill:#a8bacd}.tiny{font-size:14px}.small{font-size:16px}.body{font-size:18px}.head{font-size:22px;font-weight:700}.title{font-size:38px;font-weight:750;letter-spacing:.3px}.subtitle{font-size:18px;fill:#a8bacd}.panel{stroke:#ffffff24;stroke-width:1.5;filter:url(#shadow)}.box{fill:#17263a;stroke:#ffffff35;stroke-width:1.2}.route{fill:#1e344d;stroke:#5e8bb5}.logic{fill:#203e37;stroke:#67b69a}.feature{fill:#162c3b;stroke:#4ba4bf}.pill{fill:#17273a;stroke:#ffffff2b}.line{fill:none;stroke:#8da6bd;stroke-width:2;marker-end:url(#arrow)}.line-dash{fill:none;stroke:#6f879d;stroke-width:1.5;stroke-dasharray:7 6;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1800" height="1160" fill="url(#bg)"/>
+  <circle cx="1660" cy="95" r="180" fill="#2a6c7a" opacity=".08"/><circle cx="185" cy="1090" r="230" fill="#a77e35" opacity=".06"/>
+  <text x="70" y="72" class="title">SafeStay · Application Architecture</text>
+  <text x="72" y="108" class="subtitle">React + TypeScript · Laravel 12 REST API · Sanctum · shared MySQL with tenant-scoped data</text>
+
+  <!-- Main tier panels -->
+  <rect x="60" y="150" width="390" height="670" rx="22" fill="url(#front)" class="panel"/>
+  <rect x="490" y="150" width="340" height="670" rx="22" fill="#17263a" class="panel"/>
+  <rect x="870" y="150" width="440" height="670" rx="22" fill="url(#back)" class="panel"/>
+  <rect x="1350" y="150" width="390" height="670" rx="22" fill="url(#data)" class="panel"/>
+  <text x="88" y="190" class="head">1 · FRONTEND</text><text x="88" y="216" class="small muted">Vite · React Router · Leaflet</text>
+  <text x="518" y="190" class="head">2 · API EDGE</text><text x="518" y="216" class="small muted">JSON · Axios · middleware</text>
+  <text x="898" y="190" class="head">3 · LARAVEL DOMAIN</text><text x="898" y="216" class="small muted">Controllers · services · Eloquent</text>
+  <text x="1378" y="190" class="head">4 · PERSISTENCE</text><text x="1378" y="216" class="small muted">MySQL · local/public file storage</text>
+
+  <!-- Frontend -->
+  <rect x="88" y="246" width="334" height="58" rx="12" class="box"/>
+  <text x="108" y="271" class="body" font-weight="700">src/main.tsx</text><text x="108" y="292" class="tiny muted">StrictMode + BrowserRouter</text>
+  <path d="M255 305v18" class="line"/>
+  <rect x="88" y="324" width="334" height="68" rx="12" class="box"/>
+  <text x="108" y="351" class="body" font-weight="700">src/App.tsx · route switch</text><text x="108" y="376" class="tiny muted">public site · /admin/* · property detail</text>
+  <path d="M255 393v19" class="line"/>
+  <rect x="88" y="414" width="158" height="118" rx="12" class="feature"/>
+  <text x="104" y="440" class="small" font-weight="700">Public housing</text><text x="104" y="465" class="tiny">cards · search</text><text x="104" y="487" class="tiny">map · vacancies</text><text x="104" y="511" class="tiny muted">App.tsx</text>
+  <rect x="264" y="414" width="158" height="118" rx="12" class="feature"/>
+  <text x="280" y="440" class="small" font-weight="700">Staff portal</text><text x="280" y="465" class="tiny">auth · dashboard</text><text x="280" y="487" class="tiny">CRUD · navigation</text><text x="280" y="511" class="tiny muted">AdminPortal.tsx</text>
+  <rect x="88" y="550" width="158" height="102" rx="12" class="feature"/>
+  <text x="104" y="576" class="small" font-weight="700">Listing detail</text><text x="104" y="601" class="tiny">gallery · rooms</text><text x="104" y="625" class="tiny">beds · map</text>
+  <rect x="264" y="550" width="158" height="102" rx="12" class="feature"/>
+  <text x="280" y="576" class="small" font-weight="700">Admin features</text><text x="280" y="601" class="tiny">listing manager</text><text x="280" y="625" class="tiny">vacancy analytics</text>
+  <rect x="88" y="674" width="334" height="112" rx="12" class="box"/>
+  <text x="108" y="701" class="small" font-weight="700">Shared client layer</text><text x="108" y="727" class="tiny">AuthContext · useApi / useAuth</text><text x="108" y="751" class="tiny">accommodationApi · resourcesApi · authApi</text><text x="108" y="774" class="tiny muted">axios.ts adds bearer token and handles 401</text>
+
+  <!-- API edge -->
+  <rect x="518" y="246" width="284" height="76" rx="12" class="route"/>
+  <text x="538" y="274" class="small" font-weight="700">Public endpoints</text><text x="538" y="300" class="tiny">/api/public/listings · detail · images</text>
+  <rect x="518" y="342" width="284" height="90" rx="12" class="route"/>
+  <text x="538" y="370" class="small" font-weight="700">Admin listings</text><text x="538" y="396" class="tiny">/api/admin/listings · images</text><text x="538" y="418" class="tiny">publish · vacancy report</text>
+  <rect x="518" y="452" width="284" height="104" rx="12" class="route"/>
+  <text x="538" y="480" class="small" font-weight="700">Tenant API · /api/v1</text><text x="538" y="506" class="tiny">auth · users · inventory · residents</text><text x="538" y="530" class="tiny">payments · visitors · incidents · reports</text>
+  <rect x="518" y="578" width="284" height="100" rx="12" class="box"/>
+  <text x="538" y="606" class="small" font-weight="700">Request guards</text><text x="538" y="632" class="tiny">Sanctum → tenant context → role</text><text x="538" y="656" class="tiny">FormRequest → policy / gate → throttle</text>
+  <rect x="518" y="700" width="284" height="86" rx="12" class="box"/>
+  <text x="538" y="730" class="small" font-weight="700">bootstrap/app.php</text><text x="538" y="756" class="tiny">route middleware aliases + API runtime</text>
+
+  <!-- Domain -->
+  <rect x="898" y="246" width="384" height="105" rx="12" class="logic"/>
+  <text x="920" y="275" class="small" font-weight="700">Listing vertical slice</text><text x="920" y="302" class="tiny">PublicListingController · admin controller</text><text x="920" y="327" class="tiny">AccommodationListingService: DTO + vacancy math</text>
+  <rect x="898" y="371" width="384" height="105" rx="12" class="logic"/>
+  <text x="920" y="400" class="small" font-weight="700">Tenant operations</text><text x="920" y="427" class="tiny">ResourceController · UserController</text><text x="920" y="452" class="tiny">WorkflowController · dashboard / reports</text>
+  <rect x="898" y="496" width="184" height="102" rx="12" class="logic"/>
+  <text x="916" y="524" class="small" font-weight="700">Payments</text><text x="916" y="550" class="tiny">PaymentService</text><text x="916" y="574" class="tiny">method strategies</text>
+  <rect x="1098" y="496" width="184" height="102" rx="12" class="logic"/>
+  <text x="1116" y="524" class="small" font-weight="700">Audit events</text><text x="1116" y="550" class="tiny">AuditLogger</text><text x="1116" y="574" class="tiny">event → listener</text>
+  <rect x="898" y="618" width="384" height="82" rx="12" class="box"/>
+  <text x="920" y="647" class="small" font-weight="700">Eloquent models + policies</text><text x="920" y="675" class="tiny">relationships · validation · authorization</text>
+  <rect x="898" y="720" width="384" height="66" rx="12" class="box"/>
+  <text x="920" y="749" class="small" font-weight="700">AppServiceProvider</text><text x="920" y="773" class="tiny">bindings · Gate policies · notifications · limits</text>
+
+  <!-- Database -->
+  <rect x="1378" y="246" width="334" height="78" rx="12" class="box"/>
+  <text x="1400" y="275" class="small" font-weight="700">Tenant + access</text><text x="1400" y="302" class="tiny">tenants · users · roles · permissions · tokens</text>
+  <rect x="1378" y="344" width="334" height="96" rx="12" class="box"/>
+  <text x="1400" y="373" class="small" font-weight="700">Accommodation inventory</text><text x="1400" y="400" class="tiny">blocks → rooms → beds → allocations</text><text x="1400" y="424" class="tiny">listings → images + amenities</text>
+  <rect x="1378" y="460" width="334" height="96" rx="12" class="box"/>
+  <text x="1400" y="489" class="small" font-weight="700">Residence operations</text><text x="1400" y="516" class="tiny">residents · contacts · documents · visitors</text><text x="1400" y="540" class="tiny">maintenance · incidents + histories</text>
+  <rect x="1378" y="576" width="334" height="78" rx="12" class="box"/>
+  <text x="1400" y="605" class="small" font-weight="700">Finance + audit</text><text x="1400" y="632" class="tiny">invoices → payments → receipts · audit logs</text>
+  <ellipse cx="1545" cy="718" rx="152" ry="27" fill="#8c7138" stroke="#dbc17f" stroke-width="1.5"/>
+  <path d="M1393 718v52c0 15 68 27 152 27s152-12 152-27v-52" fill="#4c3f25" stroke="#dbc17f" stroke-width="1.5"/>
+  <ellipse cx="1545" cy="770" rx="152" ry="27" fill="#4c3f25" stroke="#dbc17f" stroke-width="1.5"/>
+  <text x="1545" y="739" text-anchor="middle" class="head">MySQL</text><text x="1545" y="764" text-anchor="middle" class="tiny">shared database · tenant_id isolation</text>
+
+  <!-- Cross-tier arrows -->
+  <path d="M422 719H478V284H510" class="line"/>
+  <path d="M422 719H478V397H510" class="line-dash"/>
+  <path d="M802 284H860V298H890" class="line"/>
+  <path d="M802 505H850V420H890" class="line"/>
+  <path d="M1282 298H1338V385H1370" class="line"/>
+  <path d="M1282 547H1338V615H1370" class="line"/>
+  <path d="M1545 654v28" class="line"/>
+  <path d="M1078 598v12" class="line-dash"/>
+
+  <!-- Tenant isolation strip -->
+  <rect x="60" y="858" width="1680" height="116" rx="20" fill="#111d2c" stroke="#ffffff30" stroke-width="1.5"/>
+  <text x="88" y="894" class="head">Tenant isolation · every protected request</text>
+  <rect x="88" y="914" width="238" height="42" rx="10" class="pill"/><text x="207" y="941" text-anchor="middle" class="small">SetTenantContext</text>
+  <path d="M326 935h34" class="line"/>
+  <rect x="370" y="914" width="246" height="42" rx="10" class="pill"/><text x="493" y="941" text-anchor="middle" class="small">TenantContext (scoped)</text>
+  <path d="M616 935h34" class="line"/>
+  <rect x="660" y="914" width="280" height="42" rx="10" class="pill"/><text x="800" y="941" text-anchor="middle" class="small">TenantScope + tenant_id</text>
+  <path d="M940 935h34" class="line"/>
+  <rect x="984" y="914" width="250" height="42" rx="10" class="pill"/><text x="1109" y="941" text-anchor="middle" class="small">Tenant-owned rows only</text>
+  <text x="1280" y="928" class="tiny muted">No context = no tenant rows;</text><text x="1280" y="949" class="tiny muted">context is cleared after request.</text>
+
+  <!-- Legend/footer -->
+  <text x="70" y="1030" class="small muted">REQUEST PATH</text>
+  <path d="M205 1024h92" class="line"/><text x="316" y="1030" class="small muted">data / control flow</text>
+  <path d="M485 1024h92" class="line-dash"/><text x="596" y="1030" class="small muted">supporting dependency</text>
+  <text x="70" y="1086" class="tiny muted">Public listing: browser → accommodationApi → public tenant middleware → PublicListingController → AccommodationListingService → scoped Eloquent → MySQL.</text>
+  <text x="70" y="1112" class="tiny muted">Staff: Browser → Sanctum → tenant middleware → role/policy → controller/workflow → models/transaction → MySQL → JSON response.</text>
+</svg>

@@ -18,7 +18,7 @@ final class InvitationAcceptanceTest extends TestCase
     {
         $this->seed();
         $tenant = Tenant::factory()->create();
-        $adminRole = Role::where('slug', 'tenant_admin')->value('id');
+        $adminRole = Role::where('slug', 'admin')->value('id');
         $inviter = User::create(['tenant_id' => $tenant->id, 'role_id' => $adminRole, 'name' => 'Tenant Admin', 'email' => 'inviter@example.test', 'password' => 'Password123!', 'status' => 'active']);
         $plain = Str::random(64);
         TenantInvitation::withoutGlobalScopes()->create(['tenant_id' => $tenant->id, 'role_id' => Role::where('slug', 'resident')->value('id'), 'invited_by' => $inviter->id, 'email' => 'new-resident@example.test', 'name' => 'New Resident', 'token_hash' => hash('sha256', $plain), 'expires_at' => now()->addDay()]);

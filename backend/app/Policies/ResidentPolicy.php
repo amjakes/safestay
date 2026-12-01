@@ -11,7 +11,7 @@ final class ResidentPolicy extends TenantAccessPolicy
 
     public function create(\App\Models\User $user): bool
     {
-        return $user->tenant_id !== null && $user->status === 'active' && $user->hasRole('tenant_admin', 'manager', 'receptionist');
+        return $user->tenant_id !== null && $user->status === 'active' && $user->hasRole('admin', 'manager', 'receptionist');
     }
 
     public function view(\App\Models\User $user, \App\Models\TenantModel $model): bool

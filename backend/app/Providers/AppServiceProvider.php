@@ -11,21 +11,17 @@ use App\Models\Payment;
 use App\Models\Resident;
 use App\Models\Room;
 use App\Models\RoomAllocation;
-use App\Models\Tenant;
 use App\Models\User;
 use App\Models\Visitor;
-use App\Policies\AccommodationBlockPolicy;
-use App\Policies\BedPolicy;
 use App\Policies\IncidentPolicy;
 use App\Policies\InvoicePolicy;
 use App\Policies\MaintenanceRequestPolicy;
 use App\Policies\PaymentPolicy;
 use App\Policies\ResidentPolicy;
 use App\Policies\RoomAllocationPolicy;
-use App\Policies\RoomPolicy;
-use App\Policies\TenantPolicy;
 use App\Policies\UserPolicy;
 use App\Policies\VisitorPolicy;
+use App\Policies\TenantAccessPolicy;
 use App\Support\Tenancy\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -57,11 +53,10 @@ class AppServiceProvider extends ServiceProvider
             $request->user()?->getAuthIdentifier() ?? $request->ip()
         ));
 
-        Gate::policy(Tenant::class, TenantPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
-        Gate::policy(AccommodationBlock::class, AccommodationBlockPolicy::class);
-        Gate::policy(Room::class, RoomPolicy::class);
-        Gate::policy(Bed::class, BedPolicy::class);
+        Gate::policy(AccommodationBlock::class, TenantAccessPolicy::class);
+        Gate::policy(Room::class, TenantAccessPolicy::class);
+        Gate::policy(Bed::class, TenantAccessPolicy::class);
         Gate::policy(Resident::class, ResidentPolicy::class);
         Gate::policy(\App\Models\EmergencyContact::class, \App\Policies\EmergencyContactPolicy::class);
         Gate::policy(\App\Models\ResidentDocument::class, \App\Policies\ResidentDocumentPolicy::class);

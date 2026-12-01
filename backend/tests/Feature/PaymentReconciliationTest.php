@@ -20,7 +20,7 @@ final class PaymentReconciliationTest extends TestCase
     {
         $this->seed();
         $tenant = Tenant::factory()->create();
-        $admin = User::create(['tenant_id' => $tenant->id, 'role_id' => Role::where('slug', 'tenant_admin')->value('id'), 'name' => 'Admin', 'email' => 'admin-payment@example.test', 'password' => 'Password123!', 'status' => 'active']);
+        $admin = User::create(['tenant_id' => $tenant->id, 'role_id' => Role::where('slug', 'admin')->value('id'), 'name' => 'Admin', 'email' => 'admin-payment@example.test', 'password' => 'Password123!', 'status' => 'active']);
 
         $payment = app(TenantContext::class)->run($tenant, function () use ($admin) {
             $resident = Resident::create(['resident_number' => 'RES-10001', 'first_name' => 'Test', 'last_name' => 'Resident', 'status' => 'active']);

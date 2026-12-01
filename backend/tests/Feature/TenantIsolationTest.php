@@ -29,7 +29,7 @@ final class TenantIsolationTest extends TestCase
     public function test_authenticated_tenant_cannot_read_another_tenants_block(): void
     {
         $this->seed();
-        $role = Role::where('slug', 'tenant_admin')->firstOrFail();
+        $role = Role::where('slug', 'admin')->firstOrFail();
         $tenantA = Tenant::factory()->create();
         $tenantB = Tenant::factory()->create();
         $user = User::create(['tenant_id' => $tenantA->id, 'role_id' => $role->id, 'name' => 'Admin A', 'email' => 'admin-a@example.test', 'password' => 'Password123!', 'status' => 'active']);

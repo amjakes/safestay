@@ -6,7 +6,7 @@ final class MaintenanceRequestPolicy extends TenantAccessPolicy
 {
     public function create(\App\Models\User $user): bool
     {
-        return $user->tenant_id !== null && $user->status === 'active' && $user->hasRole('tenant_admin', 'manager', 'receptionist', 'resident');
+        return $user->tenant_id !== null && $user->status === 'active' && $user->hasRole('admin', 'manager', 'receptionist', 'resident');
     }
 
     public function update(\App\Models\User $user, \App\Models\TenantModel $model): bool

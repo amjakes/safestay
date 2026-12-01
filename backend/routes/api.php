@@ -3,8 +3,31 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\InvitationController;
 use App\Http\Controllers\Api\V1\ResourceController;
-use App\Http\Controllers\Api\V1\TenantController;
+use App\Http\Controllers\Api\V1\AccommodationListingController;
+use App\Http\Controllers\Api\V1\PublicListingController;
+use App\Http\Controllers\Api\V1\VacancyReportController;
+use App\Http\Controllers\Api\V1\ListingImageController;
 use Illuminate\Support\Facades\Route;
+
+Route::middleware(['tenant.public', 'throttle:60,1'])->prefix('public')->group(function (): void {
+    Route::get('/listings', [PublicListingController::class, 'index']);
+    Route::get('/listings/{listing}/vacancies', [PublicListingController::class, 'show'])->whereNumber('listing');
+    Route::get('/listings/{listing}/cover', [ListingImageController::class, 'cover'])->whereNumber('listing');
+    Route::get('/listings/{listing}/images/{image}', [ListingImageController::class, 'image'])->whereNumber('listing')->whereNumber('image');
+    Route::get('/listings/{listing}', [PublicListingController::class, 'show'])->whereNumber('listing');
+});
+
+Route::middleware(['auth:sanctum', 'tenant.context', 'role:admin,manager'])->prefix('admin')->group(function (): void {
+    Route::get('/listings', [AccommodationListingController::class, 'index']);
+    Route::post('/listings', [AccommodationListingController::class, 'store']);
+    Route::post('/listings/{listing}/images', [ListingImageController::class, 'upload'])->whereNumber('listing');
+    Route::delete('/listings/{listing}/images/{image}', [ListingImageController::class, 'destroy'])->whereNumber('listing')->whereNumber('image');
+    Route::get('/vacancy-report', VacancyReportController::class);
+    Route::put('/listings/{listing}', [AccommodationListingController::class, 'update'])->whereNumber('listing');
+    Route::delete('/listings/{listing}', [AccommodationListingController::class, 'destroy'])->whereNumber('listing');
+    Route::patch('/listings/{listing}/publish', [AccommodationListingController::class, 'publish'])->whereNumber('listing');
+    Route::patch('/listings/{listing}/unpublish', [AccommodationListingController::class, 'unpublish'])->whereNumber('listing');
+});
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
@@ -18,14 +41,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
-        Route::middleware('role:platform_owner')->group(function (): void {
-            Route::get('/platform/dashboard', [\App\Http\Controllers\Api\V1\PlatformDashboardController::class, 'show']);
-            Route::get('/plans', [\App\Http\Controllers\Api\V1\PlanController::class, 'index']);
-            Route::post('/plans', [\App\Http\Controllers\Api\V1\PlanController::class, 'store']);
-            Route::patch('/plans/{plan}', [\App\Http\Controllers\Api\V1\PlanController::class, 'update']);
-            Route::apiResource('tenants', TenantController::class)->only(['index', 'store', 'show', 'update']);
-            Route::patch('/tenants/{tenant}/status', [TenantController::class, 'setStatus']);
-        });
         Route::middleware('tenant.context')->group(function (): void {
             Route::post('/invitations', [InvitationController::class, 'store']);
             Route::get('/notifications', [\App\Http\Controllers\Api\V1\NotificationController::class, 'index']);
@@ -46,6 +61,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::post('/incidents/{incident}/updates', [\App\Http\Controllers\Api\V1\WorkflowController::class, 'incidentUpdate']);
             Route::get('/incidents/{incident}/updates', [\App\Http\Controllers\Api\V1\WorkflowController::class, 'incidentUpdates']);
             Route::apiResource('users', \App\Http\Controllers\Api\V1\UserController::class)->only(['index', 'show', 'update']);
+            Route::post('/users', [\App\Http\Controllers\Api\V1\UserController::class, 'store']);
+            Route::delete('/users/{user}', [\App\Http\Controllers\Api\V1\UserController::class, 'destroy']);
             Route::post('/users/{user}/reset-credentials', [\App\Http\Controllers\Api\V1\UserController::class, 'resetCredentials']);
             $resources = 'blocks|rooms|beds|residents|visitors|maintenance-requests|incidents|invoices|payments|allocations|emergency-contacts';
             Route::get('/{resource}', [ResourceController::class, 'index'])->whereIn('resource', explode('|', $resources));

@@ -5,9 +5,9 @@ namespace App\Policies;
 use App\Models\User;
 use App\Models\TenantModel;
 
-abstract class TenantAccessPolicy
+class TenantAccessPolicy
 {
-    protected const MANAGERS = ['tenant_admin', 'manager'];
+    protected const MANAGERS = ['admin', 'manager'];
 
     public function viewAny(User $user): bool
     {

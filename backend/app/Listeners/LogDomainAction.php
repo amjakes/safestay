@@ -13,7 +13,7 @@ final class LogDomainAction
     {
         Log::info('SafeStay domain event', ['event' => $event->event, 'tenant_id' => $event->tenantId, 'payload' => $event->payload]);
         User::where('tenant_id', $event->tenantId)
-            ->whereHas('role', fn ($query) => $query->where('slug', 'tenant_admin'))
+            ->whereHas('role', fn ($query) => $query->where('slug', 'admin'))
             ->get()
             ->each(fn (User $admin) => $admin->notify(new TenantNotification('SafeStay activity', str_replace('.', ' ', $event->event), ['tenant_database'])));
     }

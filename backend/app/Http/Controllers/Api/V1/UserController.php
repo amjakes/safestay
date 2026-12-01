@@ -16,6 +16,11 @@ use Illuminate\Support\Str;
 
 final class UserController extends Controller
 {
+    public function store(Request $request): JsonResponse
+    {
+        return app(InvitationController::class)->store($request);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', User::class);
@@ -38,7 +43,7 @@ final class UserController extends Controller
         $this->authorize('update', $target);
         $data = $request->validate(['name' => ['sometimes', 'string', 'max:160'], 'phone' => ['sometimes', 'nullable', 'string', 'max:32'], 'role' => ['sometimes', 'string', 'exists:roles,slug'], 'status' => ['sometimes', 'in:active,inactive']]);
         if (isset($data['role'])) {
-            abort_if($data['role'] === 'platform_owner', 422, 'Platform Owner is not a tenant role.');
+            abort_unless(in_array($data['role'], ['admin', 'manager', 'receptionist', 'security', 'resident'], true), 422, 'Invalid tenant role.');
             $target->role_id = Role::where('slug', $data['role'])->value('id');
         }
         unset($data['role']);
@@ -57,6 +62,16 @@ final class UserController extends Controller
         Notification::route('mail', $target->email)->notify(new \App\Notifications\AuthChallengeNotification('Reset your SafeStay credentials', 'Use this one-time reset token within 30 minutes: '.$plain));
         app(\App\Services\AuditLogger::class)->record('user.credentials_reset_requested', $target, [], $request);
         return ApiResponse::success(null, 'A credential reset message has been sent.');
+    }
+
+    public function destroy(Request $request, int $user): JsonResponse
+    {
+        $target = User::where('tenant_id', $request->user()->tenant_id)->findOrFail($user);
+        $this->authorize('delete', $target);
+        $target->tokens()->delete();
+        $target->update(['status' => 'inactive']);
+        app(\App\Services\AuditLogger::class)->record('user.deactivated', $target, [], $request);
+        return ApiResponse::success(null, 'User deactivated and active tokens revoked.');
     }
 
     public function completeReset(Request $request): JsonResponse

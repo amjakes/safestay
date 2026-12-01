@@ -15,17 +15,16 @@ flowchart LR
     Services --> Audit[Audit + activity logs]
     Services --> Events[Domain events / listeners]
     Services --> Mail[Mail + SMS + tenant notifications]
-    Owner[Platform Owner] --> API
-    TenantAdmin[Tenant Admin / staff / resident] --> API
+    Admin[Daystar Residence Admin] --> API
+    Staff[Manager / Receptionist / Security / Resident] --> API
 ```
 
-The platform owner is the only account with `tenant_id = null`. Every tenant-owned model uses `BelongsToTenant` and `TenantScope`. `tenant.context` resolves the tenant from the authenticated user membership; request headers and input cannot select a tenant. The global scope returns no rows when a tenant context is absent (fail closed). Writes fill `tenant_id` from the scoped context, except explicit platform-created tenant invitations.
+This demo seeds one tenant, Daystar Residence, with Admin, Manager, Receptionist, Security, and Resident accounts. Every tenant-owned model uses `BelongsToTenant` and `TenantScope`. `tenant.context` resolves the tenant from the authenticated user's membership; request headers and input cannot select a tenant. The global scope returns no rows when a tenant context is absent (fail closed).
 
 ## 2. ERD
 
 ```mermaid
 erDiagram
-    SUBSCRIPTION_PLANS ||--o{ TENANTS : plan
     TENANTS ||--o{ USERS : owns
     ROLES ||--o{ USERS : assigns
     ROLES }o--o{ PERMISSIONS : grants
@@ -54,14 +53,14 @@ erDiagram
 
 ```text
 backend/
-  app/{Channels,Contracts,Events,Http/{Controllers/Api/V1,Middleware,Requests,Resources},Listeners,Models,Notifications,Policies,Providers,Repositories,Services,Support}
+  app/{Channels,Contracts,Events,Http/{Controllers/Api/V1,Middleware,Requests},Listeners,Models,Notifications,Policies,Providers,Services,Support}
   bootstrap/  config/  database/{factories,migrations,seeders}/  public/  routes/  tests/{Feature,Unit}/
   API.md  DEPLOYMENT.md  composer.json  .env.example
 ```
 
 ## 4. Database schema
 
-The migration `database/migrations/2026_01_01_000000_create_safestay_schema.php` creates the complete schema: subscription plans/tenants; roles/permissions; users/invitations/auth challenges/Sanctum tokens; subscriptions; blocks/rooms/beds/allocations; residents/contacts/documents; visitors/logs; maintenance requests/updates; incidents/updates; invoices/payments/receipts; notifications; audit/activity logs; and Laravel cache/session/queue tables. Tenant-owned tables carry `tenant_id` and tenant-oriented indexes/unique keys.
+The migration `database/migrations/2026_01_01_000000_create_safestay_schema.php` creates the application schema: tenant; roles/permissions; users/invitations/auth challenges/Sanctum tokens; blocks/rooms/beds/allocations; residents/contacts/documents; visitors/logs; maintenance requests/updates; incidents/updates; invoices/payments/receipts; notifications; audit/activity logs; and Laravel cache/session/queue tables. Tenant-owned tables carry `tenant_id` and tenant-oriented indexes/unique keys. The demo seed creates Daystar Residence and sample operational records.
 
 ## 5–16. Implementation map
 
@@ -70,7 +69,6 @@ The migration `database/migrations/2026_01_01_000000_create_safestay_schema.php`
 - **Middleware:** `app/Http/Middleware/`, registered in `bootstrap/app.php`
 - **Policies:** `app/Policies/`, registered in `AppServiceProvider`
 - **Services and strategies:** `app/Services/`, `app/Services/Payments/`
-- **Repository:** `app/Repositories/TenantRepository.php`
 - **Controllers:** `app/Http/Controllers/Api/V1/`
 - **Resources / requests:** `app/Http/Resources/`, `app/Http/Requests/`
 - **Routes:** `routes/api.php` (versioned under `/api/v1`)
