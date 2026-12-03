@@ -53,6 +53,12 @@ class AppServiceProvider extends ServiceProvider
             $request->user()?->getAuthIdentifier() ?? $request->ip()
         ));
 
+        // Each limiter keeps its own counter per route, so browsing listings
+        // never uses up a visitor's login or sign-up attempts.
+        RateLimiter::for('public', fn (Request $request) => Limit::perMinute(120)->by('public|'.$request->ip()));
+        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by('auth|'.$request->path().'|'.$request->ip()));
+        RateLimiter::for('forms', fn (Request $request) => Limit::perMinute(5)->by('forms|'.$request->path().'|'.$request->ip()));
+
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(AccommodationBlock::class, TenantAccessPolicy::class);
         Gate::policy(Room::class, TenantAccessPolicy::class);

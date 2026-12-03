@@ -37,7 +37,14 @@ export interface AccommodationListing {
   google_maps_url: string | null;
   distance: string | null;
   travel_time: string | null;
-  status: "draft" | "published";
+  status: "draft" | "pending" | "published" | "rejected";
+  verified: boolean;
+  verified_at: string | null;
+  review_note: string | null;
+  owner_id: number | null;
+  listed_by: string;
+  room_count: number | null;
+  rooms_available: number | null;
   gallery: string[];
   gallery_urls: string[];
   amenities: string[];

@@ -8,3 +8,10 @@ createRoot(document.getElementById("root")!).render(
     <BrowserRouter><App /></BrowserRouter>
   </StrictMode>,
 );
+
+// Installable app (PWA). Only in production builds, so the dev server never serves stale files.
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js");
+  });
+}
