@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CardSkeleton, ListingCard } from "./ListingCard";
-import { BuildingArt, Icon } from "./icons";
+import { Icon } from "./icons";
 import { BUDGETS, ROOM_TYPES } from "./listing";
 import { useSite } from "./SiteContext";
 
@@ -30,11 +30,10 @@ export function HomePage() {
       <section className="ss-hero">
         <div className="ss-hero-inner">
           <div className="ss-hero-copy">
-            <span className="ss-kicker">Daystar University · Athi River</span>
-            <h1>Find your ideal <em>student home</em></h1>
-            <p>Verified private hostels and rentals around campus. Compare prices, see free rooms and book a viewing.</p>
+            <span className="ss-kicker">Your next chapter starts here</span>
+            <h1>Find Your Ideal<br />Student <em>Home</em></h1>
+            <p>Verified private hostels and rentals around Daystar University, Athi River</p>
           </div>
-          <div className="ss-hero-art" aria-hidden="true"><BuildingArt seed={1} /></div>
         </div>
         <form className="ss-searchbar" onSubmit={search} role="search">
           <label className="ss-field-icon">
