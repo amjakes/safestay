@@ -44,6 +44,15 @@ function useAfterLogin() {
   return (role: string) => navigate(from && !from.startsWith("/login") ? from : accountHome(role), { replace: true });
 }
 
+/** One-click test accounts from the demo seeder. Only in `npm run dev`, never in the live build. */
+const TEST_ACCOUNTS = import.meta.env.DEV
+  ? [
+      { label: "Student", email: "student@daystar.test", password: "SafeStayDemo!2026" },
+      { label: "Landlord", email: "landlord@daystar.test", password: "SafeStayDemo!2026" },
+      { label: "Admin", email: "admin@daystar.test", password: "DaystarDemo!2026" },
+    ]
+  : [];
+
 export function LoginPage() {
   const { user, login, error, clearError } = useAuth();
   const location = useLocation();
@@ -56,13 +65,17 @@ export function LoginPage() {
   useEffect(() => { clearError(); }, [clearError]);
   useEffect(() => { if (user && !busy) done(user.role.slug); }, [user, busy, done]);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
+  async function signIn(withEmail: string, withPassword: string) {
     setBusy(true);
     try {
-      const current = await login({ email, password, tenant_slug: TENANT_SLUG, device_name: "SafeStay web" });
+      const current = await login({ email: withEmail, password: withPassword, tenant_slug: TENANT_SLUG, device_name: "SafeStay web" });
       done(current.role.slug);
     } catch { /* message comes from the auth context */ } finally { setBusy(false); }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void signIn(email, password);
   }
 
   return (
@@ -75,6 +88,12 @@ export function LoginPage() {
         <Link to="/forgot-password" className="ss-link ss-right">Forgot password?</Link>
         <button className="ss-btn ss-btn-primary ss-btn-block" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
       </form>
+      {TEST_ACCOUNTS.length > 0 && (
+        <div className="ss-testers">
+          <span>Test as</span>
+          {TEST_ACCOUNTS.map((account) => <button key={account.label} type="button" disabled={busy} onClick={() => void signIn(account.email, account.password)}>{account.label}</button>)}
+        </div>
+      )}
     </AuthFrame>
   );
 }

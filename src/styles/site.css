@@ -542,3 +542,7 @@ a { color: inherit; text-decoration: none; }
   .ss-auth-side { padding: 20px 14px 32px; align-items: start; }
   .ss-auth-card { padding: 26px 20px 22px; }
 }
+.ss-testers { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; }
+.ss-testers span { font-size: 13px; font-weight: 700; color: var(--muted); margin-right: auto; }
+.ss-testers button { padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--teal); background: var(--teal-soft); color: var(--teal-2); font-size: 13px; font-weight: 700; }
+.ss-testers button:hover { background: var(--teal); color: #fff; }
