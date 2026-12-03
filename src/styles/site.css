@@ -451,3 +451,7 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Keep labels clear of the save button on wide cards, and tags compact in the map list. */
+.ss-card-row .ss-card-top { padding-right: 44px; }
+.ss-maprow-text .ss-avail-text { justify-self: start; background: none; padding: 0; font-weight: 700; }
