@@ -6,12 +6,15 @@ import { availability, distanceLine, photos, rent, fmt, HOUSE_PHOTO } from "./li
 import { useSite } from "./SiteContext";
 
 export function ListingPhoto({ listing, src, className = "" }: { listing: AccommodationListing; src?: string | null; className?: string }) {
-  const [failed, setFailed] = useState(false);
   const own = src === undefined ? photos(listing)[0] : src;
-  const url = own && !failed ? own : HOUSE_PHOTO;
+  const tries = [own, HOUSE_PHOTO].filter((url): url is string => Boolean(url));
+  const [failed, setFailed] = useState(0);
+  const url = tries[failed];
   return (
     <div className={`ss-photo ${className}`}>
-      <img src={url} alt={listing.title} loading="lazy" onError={() => setFailed(true)} />
+      {url
+        ? <img key={url} src={url} alt={listing.title} loading="lazy" onError={() => setFailed((count) => count + 1)} />
+        : <div className="ss-nophoto"><Icon.Home size={30} /></div>}
     </div>
   );
 }

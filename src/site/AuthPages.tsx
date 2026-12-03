@@ -7,16 +7,32 @@ import { Icon, Logo } from "./icons";
 import { HOUSE_PHOTO } from "./listing";
 import { accountHome } from "./Layout";
 
-function AuthFrame({ title, children, foot }: { title: string; children: ReactNode; foot: ReactNode }) {
+function AuthFrame({ title, subtitle, children, foot }: { title: string; subtitle?: string; children: ReactNode; foot: ReactNode }) {
   return (
     <main className="ss-auth">
-      <div className="ss-auth-card">
-        <Link to="/" className="ss-brand"><Logo /><span>Safe<b>Stay</b></span></Link>
-        <h1>{title}</h1>
-        {children}
-        <div className="ss-auth-foot">{foot}</div>
+      <div className="ss-auth-side">
+        <div className="ss-auth-card">
+          <Link to="/" className="ss-brand"><Logo /><span>Safe<b>Stay</b></span></Link>
+          <div className="ss-auth-title">
+            <h1>{title}</h1>
+            {subtitle && <p>{subtitle}</p>}
+          </div>
+          {children}
+          <div className="ss-auth-foot">{foot}</div>
+        </div>
       </div>
-      <div className="ss-auth-art" aria-hidden="true"><img src={HOUSE_PHOTO} alt="" /><p>Find your space.<br />Make yourself at home.</p></div>
+      <div className="ss-auth-art" aria-hidden="true">
+        <img src={HOUSE_PHOTO} alt="" />
+        <div className="ss-auth-copy">
+          <span>Your next chapter starts here</span>
+          <p>Find your space.<br />Make yourself at home.</p>
+        </div>
+        <ul className="ss-auth-points">
+          <li><Icon.Verified size={18} />Every listing checked by our admin</li>
+          <li><Icon.Calendar size={18} />Book viewings online</li>
+          <li><Icon.Home size={18} />No finder fees</li>
+        </ul>
+      </div>
     </main>
   );
 }
@@ -35,6 +51,7 @@ export function LoginPage() {
   const note = (location.state as { note?: string } | null)?.note;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => { clearError(); }, [clearError]);
   useEffect(() => { if (user && !busy) done(user.role.slug); }, [user, busy, done]);
@@ -49,12 +66,12 @@ export function LoginPage() {
   }
 
   return (
-    <AuthFrame title="Log in" foot={<>New to SafeStay? <Link to="/register">Create an account</Link></>}>
+    <AuthFrame title="Welcome back" subtitle="Log in to see your saved places and viewings." foot={<>New to SafeStay? <Link to="/register">Create an account</Link></>}>
       {note && <p className="ss-note">{note}</p>}
       <form className="ss-form" onSubmit={submit}>
         {error && <p className="ss-alert">{error}</p>}
         <label>Email<input type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-        <label>Password<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
+        <label>Password<span className="ss-pass"><input type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" onClick={() => setShow((value) => !value)}>{show ? "Hide" : "Show"}</button></span></label>
         <Link to="/forgot-password" className="ss-link ss-right">Forgot password?</Link>
         <button className="ss-btn ss-btn-primary ss-btn-block" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
       </form>
@@ -91,7 +108,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthFrame title="Create an account" foot={<>Already have an account? <Link to="/login">Log in</Link></>}>
+    <AuthFrame title="Create an account" subtitle="Free for students and landlords." foot={<>Already have an account? <Link to="/login">Log in</Link></>}>
       <div className="ss-segment" role="tablist" aria-label="Account type">
         <button role="tab" aria-selected={role === "student"} className={role === "student" ? "is-on" : ""} onClick={() => setRole("student")}><Icon.User size={16} />Student</button>
         <button role="tab" aria-selected={role === "landlord"} className={role === "landlord" ? "is-on" : ""} onClick={() => setRole("landlord")}><Icon.Home size={16} />Landlord</button>
@@ -137,7 +154,7 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <AuthFrame title="Reset password" foot={<Link to="/login">Back to log in</Link>}>
+    <AuthFrame title="Reset password" subtitle="We will email you a 6-digit code." foot={<Link to="/login">Back to log in</Link>}>
       {step === "email" ? (
         <form className="ss-form" onSubmit={sendCode}>
           {error && <p className="ss-alert">{error}</p>}
