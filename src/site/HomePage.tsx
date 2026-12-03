@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { CardSkeleton, ListingCard } from "./ListingCard";
 import { Icon } from "./icons";
-import { BUDGETS, ROOM_TYPES } from "./listing";
+import { BUDGETS, ROOM_TYPES, kmFromCampus, rent, fmt } from "./listing";
 import { useSite } from "./SiteContext";
 
 export function HomePage() {
@@ -24,6 +24,12 @@ export function HomePage() {
   const featured = [...listings].filter((item) => item.verified).sort((a, b) => b.available_beds - a.available_beds).slice(0, 3);
   const freeSpaces = listings.reduce((sum, item) => sum + item.available_beds, 0);
   const verified = listings.filter((item) => item.verified).length;
+  const nearest = [...listings].filter((item) => item.verified && Number.isFinite(kmFromCampus(item))).sort((a, b) => kmFromCampus(a) - kmFromCampus(b)).filter((item) => !featured.includes(item)).slice(0, 3);
+  const types = ROOM_TYPES.map((name) => {
+    const items = listings.filter((item) => item.category === name);
+    const prices = items.map(rent).filter((value): value is number => value !== null);
+    return { name, count: items.length, from: prices.length ? Math.min(...prices) : null };
+  }).filter((item) => item.count > 0);
 
   return (
     <main>
@@ -69,6 +75,31 @@ export function HomePage() {
           {loading && !listings.length ? <CardSkeleton /> : featured.map((listing) => <ListingCard key={listing.id} listing={listing} />)}
         </div>
       </section>
+
+      {types.length > 0 && (
+        <section className="ss-section">
+          <div className="ss-section-head"><h2>Browse by room type</h2></div>
+          <div className="ss-types">
+            {types.map((item) => (
+              <Link key={item.name} to={`/find?type=${encodeURIComponent(item.name)}`} className="ss-type">
+                <span><Icon.Home size={20} /></span>
+                <b>{item.name}</b>
+                <small>{item.count} {item.count === 1 ? "place" : "places"}{item.from !== null && ` · from KES ${fmt(item.from)}`}</small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {nearest.length > 0 && (
+        <section className="ss-section">
+          <div className="ss-section-head">
+            <h2>Closest to campus</h2>
+            <Link to="/find?sort=distance" className="ss-link">See all <Icon.Arrow size={16} /></Link>
+          </div>
+          <div className="ss-grid">{nearest.map((listing) => <ListingCard key={listing.id} listing={listing} />)}</div>
+        </section>
+      )}
 
       <section className="ss-section ss-how">
         <h2>How it works</h2>

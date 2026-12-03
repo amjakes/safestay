@@ -51,17 +51,18 @@ export function FilterBar({ filters, update, count }: { filters: ListingFilters;
           <Icon.Sliders size={18} />Filters{active > 0 && <span className="ss-count">{active}</span>}
         </button>
       </div>
+      <div className="ss-quick" role="group" aria-label="Room type">
+        {["", ...ROOM_TYPES].map((item) => <button key={item || "all"} className={filters.type === item ? "is-on" : ""} aria-pressed={filters.type === item} onClick={() => update({ type: item })}>{item || "All"}</button>)}
+      </div>
       <div className={`ss-filter-panel ${open ? "is-open" : ""}`}>
         <label><span>Budget</span><select value={filters.budget} onChange={(event) => update({ budget: event.target.value })}>{BUDGETS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
-        <label><span>Room type</span><select value={filters.type} onChange={(event) => update({ type: event.target.value })}><option value="">Any room type</option>{ROOM_TYPES.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label><span>Sort</span><select value={filters.sort} onChange={(event) => update({ sort: event.target.value })}>{SORTS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
         <div className="ss-facility-chips" role="group" aria-label="Facilities">
           {FACILITIES.map((facility) => <button key={facility} className={filters.facilities.includes(facility) ? "is-on" : ""} aria-pressed={filters.facilities.includes(facility)} onClick={() => toggleFacility(facility)}>{facility}</button>)}
         </div>
       </div>
       <div className="ss-result-line">
-        <span><b>{count}</b> {count === 1 ? "place" : "places"}</span>
-        {active > 0 && <button className="ss-link" onClick={() => update({ budget: "any", type: "", facilities: [] })}>Clear filters</button>}
+        <span><b>{count}</b> {count === 1 ? "place" : "places"}{active > 0 && <button className="ss-link" onClick={() => update({ budget: "any", type: "", facilities: [] })}>Clear filters</button>}</span>
+        <label className="ss-sort"><span>Sort by</span><select value={filters.sort} onChange={(event) => update({ sort: event.target.value })}>{SORTS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
       </div>
     </div>
   );
@@ -80,8 +81,8 @@ export function FindPage() {
       </header>
       <FilterBar filters={filters} update={update} count={visible.length} />
       {error && !listings.length && <p className="ss-empty">Listings could not load. Check your connection and try again.</p>}
-      <div className="ss-list">
-        {loading && !listings.length ? <CardSkeleton count={3} /> : visible.map((listing) => <ListingCard key={listing.id} listing={listing} layout="row" />)}
+      <div className="ss-grid">
+        {loading && !listings.length ? <CardSkeleton count={6} /> : visible.map((listing) => <ListingCard key={listing.id} listing={listing} />)}
       </div>
       {!loading && listings.length > 0 && visible.length === 0 && (
         <div className="ss-empty"><b>No places match</b><p>Try a wider budget or fewer facilities.</p></div>

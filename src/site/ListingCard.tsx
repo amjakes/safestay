@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { AccommodationListing } from "../api/accommodationApi";
-import { BuildingArt, Icon, facilityIcon } from "./icons";
-import { availability, distanceLine, photos, rent, fmt } from "./listing";
+import { Icon, facilityIcon } from "./icons";
+import { availability, distanceLine, photos, rent, fmt, HOUSE_PHOTO } from "./listing";
 import { useSite } from "./SiteContext";
 
 export function ListingPhoto({ listing, src, className = "" }: { listing: AccommodationListing; src?: string | null; className?: string }) {
   const [failed, setFailed] = useState(false);
-  const url = src === undefined ? photos(listing)[0] : src;
+  const own = src === undefined ? photos(listing)[0] : src;
+  const url = own && !failed ? own : HOUSE_PHOTO;
   return (
     <div className={`ss-photo ${className}`}>
-      {url && !failed ? <img src={url} alt={listing.title} loading="lazy" onError={() => setFailed(true)} /> : <BuildingArt seed={listing.id} />}
+      <img src={url} alt={listing.title} loading="lazy" onError={() => setFailed(true)} />
     </div>
   );
 }
@@ -46,9 +47,9 @@ export function ListingCard({ listing, layout = "grid" }: { listing: Accommodati
         </div>
         <h3><Link to={`/accommodation/${listing.id}`}>{listing.title}</Link></h3>
         <p className="ss-card-loc"><Icon.Pin size={14} />{distanceLine(listing)}</p>
-        {layout === "row" && listing.amenities.length > 0 && (
+        {listing.amenities.length > 0 && (
           <ul className="ss-chips">
-            {listing.amenities.slice(0, 4).map((amenity) => {
+            {listing.amenities.slice(0, layout === "row" ? 4 : 3).map((amenity) => {
               const FacilityIcon = facilityIcon(amenity);
               return <li key={amenity}><FacilityIcon size={13} />{amenity}</li>;
             })}

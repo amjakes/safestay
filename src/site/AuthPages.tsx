@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { apiError } from "../api/axios";
 import { siteApi, TENANT_SLUG } from "../api/siteApi";
 import { useAuth } from "../hooks/useAuth";
-import { BuildingArt, Icon, Logo } from "./icons";
+import { Icon, Logo } from "./icons";
+import { HOUSE_PHOTO } from "./listing";
 import { accountHome } from "./Layout";
 
 function AuthFrame({ title, children, foot }: { title: string; children: ReactNode; foot: ReactNode }) {
@@ -15,7 +16,7 @@ function AuthFrame({ title, children, foot }: { title: string; children: ReactNo
         {children}
         <div className="ss-auth-foot">{foot}</div>
       </div>
-      <div className="ss-auth-art" aria-hidden="true"><BuildingArt seed={2} /><p>Find your space.<br />Make yourself at home.</p></div>
+      <div className="ss-auth-art" aria-hidden="true"><img src={HOUSE_PHOTO} alt="" /><p>Find your space.<br />Make yourself at home.</p></div>
     </main>
   );
 }

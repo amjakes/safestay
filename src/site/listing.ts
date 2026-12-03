@@ -22,6 +22,9 @@ const FACILITY_WORDS: Record<string, RegExp> = {
   Parking: /parking|cabro/i,
 };
 
+/** The house photo from the original SafeStay design, shown when a place has no photo of its own. */
+export const HOUSE_PHOTO = "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=75";
+
 export const CAMPUS: [number, number] = [-1.4525, 36.964];
 
 export const fmt = (amount: number | string) => new Intl.NumberFormat("en-KE").format(Number(amount));

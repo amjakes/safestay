@@ -475,3 +475,42 @@ a { color: inherit; text-decoration: none; }
   .ss-hero { background-position: 58% center; }
   .ss-hero-copy { padding-bottom: 40px; }
 }
+
+/* ---------- Polish pass: housing-app layout ---------- */
+.ss-card-media { aspect-ratio: 4 / 3; }
+.ss-card-media img { transition: transform .35s ease; }
+.ss-card:hover .ss-card-media img { transform: scale(1.04); }
+.ss-card-body { gap: 8px; }
+.ss-card .ss-chips li { font-size: 12px; padding: 3px 8px; }
+.ss-price b { font-size: 18px; }
+
+.ss-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ss-quick::-webkit-scrollbar { display: none; }
+.ss-quick button { flex: none; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 13.5px; font-weight: 700; color: var(--ink); transition: border-color .15s, background .15s; }
+.ss-quick button:hover { border-color: #b9c6d4; }
+.ss-quick button.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.ss-filter-panel { grid-template-columns: minmax(0, 260px) 1fr; align-items: end; }
+.ss-filter-panel .ss-facility-chips { grid-column: auto; }
+.ss-result-line > span { display: inline-flex; align-items: center; gap: 14px; }
+.ss-sort { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.ss-sort span { color: var(--muted); }
+.ss-sort select { border: 0; background: transparent; font-weight: 700; color: var(--navy); cursor: pointer; padding: 4px 0; }
+
+.ss-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.ss-type { display: grid; gap: 4px; padding: 16px 18px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.ss-type:hover { border-color: var(--teal); box-shadow: var(--shadow); transform: translateY(-2px); }
+.ss-type span { width: 38px; height: 38px; border-radius: 10px; background: var(--teal-soft); color: var(--teal); display: grid; place-items: center; margin-bottom: 6px; }
+.ss-type b { color: var(--navy); font-size: 15.5px; }
+.ss-type small { color: var(--muted); font-size: 13px; font-weight: 600; }
+
+@media (max-width: 760px) {
+  .ss-filter-panel { grid-template-columns: 1fr; }
+  .ss-result-line { flex-wrap: wrap; gap: 6px; }
+  .ss-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.ss-auth-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ss-auth-art::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(160deg, #1b476be6, #275c7ad0 55%, #3f7559b3); }
+.ss-auth-art p { z-index: 2; }
+.ss-card-media { overflow: hidden; flex: none; }
+.ss-card-media > .ss-photo { position: absolute; inset: 0; }
+.ss-card .ss-chips { max-height: 58px; overflow: hidden; }
