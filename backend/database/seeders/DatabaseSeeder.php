@@ -44,6 +44,8 @@ final class DatabaseSeeder extends Seeder
             'receptionist' => 'Receptionist',
             'security' => 'Security',
             'resident' => 'Resident',
+            'student' => 'Student',
+            'landlord' => 'Landlord',
         ];
         $roles = [];
         foreach ($roleNames as $slug => $name) {
@@ -106,6 +108,7 @@ final class DatabaseSeeder extends Seeder
                     'latitude' => -1.4532,
                     'longitude' => 36.9654,
                     'status' => 'published',
+                    'verified_at' => now(),
                 ]
             );
 
@@ -149,6 +152,7 @@ final class DatabaseSeeder extends Seeder
         });
 
         $this->call(AccommodationListingsSeeder::class);
+        $this->call(DemoAccountsSeeder::class);
     }
 
     private function staff(int $tenantId, Role $role, string $email, string $name): User

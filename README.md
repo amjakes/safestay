@@ -1,124 +1,58 @@
 # SafeStay
 
-SafeStay is a student accommodation platform developed for Daystar University students. The platform helps students discover, compare, and secure verified housing options near campus while providing landlords and property managers with tools to manage listings efficiently.
+Student accommodation platform for Daystar University, Athi River Campus (ACS 355, Group 5).
+Students find verified private hostels and rentals, compare them and request viewings online.
+Landlords list their places, and an admin checks every listing before students can see it.
 
-## Features
+## What is in it
 
-### For Students
+| Area | Pages |
+| --- | --- |
+| Public | Home, Find Accommodation (search, budget, room type, facilities, sort), Map, Property details, About & Contact |
+| Accounts | Log in, Sign up as student or landlord, Forgot password (emailed 6-digit code) |
+| Student dashboard | Saved places, viewing requests (track, cancel), profile |
+| Landlord dashboard | Add and edit listings, photos, free rooms counter, answer viewing requests, profile |
+| Admin (`/admin`) | Listing reviews (approve or send back), viewing requests, messages, plus residence management |
+| App (PWA) | Installable from the browser, works on weak data, mobile tab bar |
 
-- Browse verified accommodation listings
-- Search and filter properties by location, price, amenities, and room type
-- View detailed property information and photos
-- Compare accommodation options
-- Save favorite listings
-- Submit booking and accommodation inquiries
-- Access landlord contact information securely
+How a listing goes live: landlord adds it → it waits as **pending** → admin approves → it shows to students with a **Verified** badge. Editing a live listing sends it back for review. Changing only the free-rooms count does not.
 
-### For Landlords
+## Run it locally
 
-- Create and manage property listings
-- Upload property images and amenities
-- Monitor inquiries from students
-- Update availability status
-- Manage accommodation details through a dashboard
+Needs Node 20+, PHP **8.4** (Laravel 12 does not run on PHP 8.6 yet), Composer and MySQL.
 
-### For Administrators
+```bash
+# API
+cd backend
+cp .env.example .env        # set DB_DATABASE=safestay and your MySQL user
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve           # http://127.0.0.1:8000
 
-- Verify accommodation listings
-- Moderate platform content
-- Manage users and property records
-- Monitor platform activity
-
-## Technology Stack
-
-- React
-- Vite
-- JavaScript
-- HTML5
-- CSS3
-- ESLint
-
-## Getting Started
-
-### Installation
-
+# Web, in a second terminal from the project root
 npm install
+npm run dev                 # http://localhost:5173
+```
 
-### Development
+Set `VITE_API_URL` if the API is not at `http://127.0.0.1:8000/api/v1`.
 
-npm run dev
+### Demo accounts (seeded, local only)
 
-### Build for Production
+| Role | Email | Password |
+| --- | --- | --- |
+| Student | student@daystar.test | SafeStayDemo!2026 |
+| Landlord | landlord@daystar.test | SafeStayDemo!2026 |
+| Admin | admin@daystar.test | DaystarDemo!2026 (sign in at `/admin/login`) |
 
-npm run build
+Change these before any real deployment. Locally, the forgot-password code is written to `backend/storage/logs/laravel.log` because mail uses the `log` driver.
 
-### Preview Production Build
+## Stack
 
-npm run preview
+React 19, TypeScript, Vite, React Router, Leaflet / OpenStreetMap · Laravel 12, Sanctum, MySQL.
 
-## Project Goal
-
-SafeStay aims to simplify the accommodation search process for Daystar University students by providing a centralized, secure, and reliable platform for finding verified student housing.
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [backend/API.md](backend/API.md).
 
 ## Repository
 
-GitHub: [https://github.com/amjakes/safestay](https://github.com/amjakes/safestay)
-
-
-# SafeStay architecture
-
-SafeStay is a React/Vite frontend backed by a Laravel 12 REST API and MySQL. The browser contains interface state; tenant-owned records and accommodation data live in the database.
-
-![SafeStay application architecture](docs/safestay-architecture.svg)
-
-## Request flow
-
-```mermaid
-flowchart LR
-    Browser["React 19 + Vite"] -->|Axios| API["Laravel 12 REST API"]
-    API --> Auth["Sanctum authentication"]
-    API --> Tenant["Tenant context + global scope"]
-    Tenant --> DB[("MySQL")]
-    Browser -->|Public listings| API
-    Browser -->|Admin operations + token| API
-    API -->|Tenant-scoped queries| DB
-```
-
-## Frontend
-
-- `src/main.tsx` mounts `src/App.tsx` inside React Router and `AuthProvider`.
-- `src/App.tsx` serves the public landing, accommodation search, map, and property routes. Published listings load through `src/api/accommodationApi.ts`.
-- `src/admin/` contains the authenticated admin portal, accommodation listing management, and vacancy analytics.
-- `src/api/axios.ts` centralizes the API base URL, bearer token, and error handling. `resourcesApi.ts` serves the common tenant resources.
-- `src/contexts/AuthContext.tsx` restores the Sanctum session and exposes login/logout state.
-- `src/MapPage.css` and the feature CSS files provide the existing page styles; Leaflet renders the public map.
-
-## Backend
-
-- `backend/routes/api.php` defines public listing routes under `/api/public`, admin listing routes under `/api/admin`, and authenticated tenant resources under `/api/v1`.
-- Sanctum protects staff routes. Tenant middleware resolves the signed-in user's active tenant; `TenantScope` filters tenant-owned Eloquent models.
-- `AccommodationListingController`, `PublicListingController`, and `VacancyReportController` manage listing data and public availability. `AccommodationListingService` formats listings and derives room/bed counts from allocations.
-- `ResourceController` handles common CRUD endpoints. `WorkflowController` handles allocations, visitors, maintenance, and incidents.
-- `database/migrations/` defines the schema; `DatabaseSeeder` and `AccommodationListingsSeeder` provide repeatable demo data.
-- `AppServiceProvider` registers policies, payment strategies, notifications, and the API rate limiter.
-
-## Accommodation data
-
-```mermaid
-flowchart TD
-    Listing["Accommodation listing"] --> Block["Assigned block"]
-    Block --> Rooms["Rooms"]
-    Rooms --> Beds["Beds / spaces"]
-    Beds --> Allocations["Active allocations"]
-    ListingsAPI["Public listings API"] --> Listing
-    Admin["Admin listing + inventory pages"] --> Listing
-    Admin --> Block
-```
-
-Admin changes to title, description, images, amenities, rent, contact details, or map coordinates are stored in MySQL and served by the public API. Vacancy totals use beds and active allocations associated with the assigned block. Uploaded images are stored on Laravel's public disk; externally hosted image URLs remain URLs in listing data.
-
-## Commands
-
-- Frontend: `npm run dev`, `npm run typecheck`, `npm run build`, and `npm run lint`.
-- Backend: `composer run dev`, `composer run format`, and `composer run test`.
-- Local database setup: `php artisan migrate --seed` from `backend/`.
+[github.com/amjakes/safestay](https://github.com/amjakes/safestay)

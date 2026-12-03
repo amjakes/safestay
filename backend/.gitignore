@@ -11,3 +11,4 @@
 /.phpunit.cache
 /bootstrap/cache/*.php
 /coverage
+.phpunit.result.cache

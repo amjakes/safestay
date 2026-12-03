@@ -20,7 +20,7 @@ final class ListingImageController extends Controller
 
     public function upload(Request $request, int $listing): JsonResponse
     {
-        $item = AccommodationListing::query()->findOrFail($listing);
+        $item = $this->editable($request, $listing);
         $data = $request->validate([
             'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
             'images' => ['nullable', 'array', 'max:20'],
@@ -49,7 +49,7 @@ final class ListingImageController extends Controller
 
     public function destroy(Request $request, int $listing, int $image): JsonResponse
     {
-        $item = AccommodationListing::query()->findOrFail($listing);
+        $item = $this->editable($request, $listing);
         $record = $item->images()->findOrFail($image);
         $this->deleteStoredFile($record->image_path);
         $record->delete();
@@ -64,7 +64,7 @@ final class ListingImageController extends Controller
 
     public function cover(int $listing): StreamedResponse
     {
-        $item = AccommodationListing::query()->where('status', 'published')->findOrFail($listing);
+        $item = AccommodationListing::query()->findOrFail($listing);
         abort_unless($item->cover_image && Str::startsWith($item->cover_image, 'listings/'), 404);
         abort_unless(Storage::disk('public')->exists($item->cover_image), 404);
 
@@ -73,12 +73,23 @@ final class ListingImageController extends Controller
 
     public function image(int $listing, int $image): StreamedResponse
     {
-        $item = AccommodationListing::query()->where('status', 'published')->findOrFail($listing);
+        $item = AccommodationListing::query()->findOrFail($listing);
         $record = $item->images()->findOrFail($image);
         abort_unless(Str::startsWith($record->image_path, 'listings/'), 404);
         abort_unless(Storage::disk('public')->exists($record->image_path), 404);
 
         return Storage::disk('public')->response($record->image_path);
+    }
+
+    /** Landlords may only change photos of their own listings. */
+    private function editable(Request $request, int $listing): AccommodationListing
+    {
+        $item = AccommodationListing::query()->findOrFail($listing);
+        if ($request->user()?->hasRole('landlord')) {
+            abort_unless($item->owner_id === $request->user()->id, 404);
+        }
+
+        return $item;
     }
 
     private function deleteStoredFile(?string $path): void

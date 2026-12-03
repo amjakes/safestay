@@ -7,7 +7,9 @@ import { useApi } from "../hooks/useApi";
 import type { SafeStayUser } from "../api/authApi";
 import { AccommodationListingsPage } from "./AccommodationListingsPage";
 import { VacancyAnalyticsPage } from "./VacancyAnalyticsPage";
+import { EnquiriesPage, ListingReviewsPage, ViewingRequestsPage } from "./ReviewPages";
 import "./AdminPortal.css";
+import "./AccommodationListings.css";
 
 type Field = {
   name: string;
@@ -26,6 +28,8 @@ const roleNames: Record<string, string> = {
   receptionist: "Receptionist",
   security: "Security",
   resident: "Resident",
+  student: "Student",
+  landlord: "Landlord",
 };
 
 const fieldSets: Record<string, Field[]> = {
@@ -121,6 +125,9 @@ const fieldSets: Record<string, Field[]> = {
 const moduleNames: Record<string, string> = {
   dashboard: "Dashboard",
   "accommodation-listings": "Accommodation Listings",
+  "listing-reviews": "Listing reviews",
+  "viewing-requests": "Viewing requests",
+  enquiries: "Messages",
   "vacancy-analytics": "Vacancy Analytics",
   users: "Users & invitations",
   blocks: "Blocks",
@@ -159,7 +166,7 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   useEffect(() => {
-    if (user) navigate("/admin/dashboard", { replace: true });
+    if (user) navigate(user.role.slug === "student" || user.role.slug === "landlord" ? "/dashboard" : "/admin/dashboard", { replace: true });
   }, [user, navigate]);
 
   async function submit(event: FormEvent) {
@@ -168,7 +175,7 @@ function LoginPage() {
     setPending(true);
     try {
       const authenticated = await login({ email, password, tenant_slug: "daystar-residence", device_name: "SafeStay web" });
-      navigate(`/admin/${roleModules[authenticated.role.slug] ? "dashboard" : "dashboard"}`, { replace: true });
+      navigate(roleModules[authenticated.role.slug] ? "/admin/dashboard" : "/dashboard", { replace: true });
     } catch {
       // AuthContext exposes a concise, API-derived error in the form.
     } finally {
@@ -231,6 +238,7 @@ function ProtectedAdmin({ children }: { children: (user: SafeStayUser) => React.
   const location = useLocation();
   if (loading) return <div className="admin-centered"><span className="admin-spinner" />Restoring your session…</div>;
   if (!user) return <Navigate to="/admin/login" state={{ from: location.pathname }} replace />;
+  if (user.role.slug === "student" || user.role.slug === "landlord") return <Navigate to="/dashboard" replace />;
   return <>{children(user)}</>;
 }
 
@@ -263,14 +271,14 @@ function AdminLayout({ user }: { user: SafeStayUser }) {
           <div><span className="admin-eyebrow">DAYSTAR RESIDENCE</span><h1>{moduleNames[page] ?? "Dashboard"}</h1></div>
           <div className="admin-user-chip"><span className="admin-avatar">{user.name.slice(0, 1).toUpperCase()}</span><div><b>{user.name}</b><small>{roleNames[user.role.slug] ?? user.role.name}</small></div></div>
         </header>
-        {page === "dashboard" ? <DashboardPage user={user} /> : page === "accommodation-listings" ? <AccommodationListingsPage /> : page === "vacancy-analytics" ? <VacancyAnalyticsPage /> : page === "reports" ? <ReportsPage /> : page === "notifications" ? <NotificationsPage /> : <ResourcePage resource={page} user={user} />}
+        {page === "dashboard" ? <DashboardPage user={user} /> : page === "accommodation-listings" ? <AccommodationListingsPage /> : page === "listing-reviews" ? <ListingReviewsPage /> : page === "viewing-requests" ? <ViewingRequestsPage /> : page === "enquiries" ? <EnquiriesPage /> : page === "vacancy-analytics" ? <VacancyAnalyticsPage /> : page === "reports" ? <ReportsPage /> : page === "notifications" ? <NotificationsPage /> : <ResourcePage resource={page} user={user} />}
       </main>
     </div>
   );
 }
 
 function navIcon(item: string) {
-  const icons: Record<string, string> = { dashboard: "▦", users: "♙", blocks: "⌂", rooms: "▤", beds: "▱", residents: "♧", allocations: "⇄", visitors: "♧", "maintenance-requests": "⚒", incidents: "⚑", invoices: "▧", payments: "KSh", "emergency-contacts": "♡", reports: "▥", notifications: "◉" };
+  const icons: Record<string, string> = { "listing-reviews": "✓", "viewing-requests": "◷", enquiries: "✉", dashboard: "▦", users: "♙", blocks: "⌂", rooms: "▤", beds: "▱", residents: "♧", allocations: "⇄", visitors: "♧", "maintenance-requests": "⚒", incidents: "⚑", invoices: "▧", payments: "KSh", "emergency-contacts": "♡", reports: "▥", notifications: "◉" };
   return icons[item] ?? "•";
 }
 

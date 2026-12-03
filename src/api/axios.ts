@@ -9,7 +9,12 @@ export const api = axios.create({
   timeout: 15000,
 });
 
+/** Online without a hosted API: never call the visitor's own computer, explain instead. */
+const noServer = !import.meta.env.VITE_API_URL && typeof window !== "undefined" && !["localhost", "127.0.0.1"].includes(window.location.hostname);
+export const OFFLINE_MESSAGE = "Accounts, saving and viewing requests open soon. You can browse every place now.";
+
 api.interceptors.request.use((config) => {
+  if (noServer) return Promise.reject(new Error(OFFLINE_MESSAGE));
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;

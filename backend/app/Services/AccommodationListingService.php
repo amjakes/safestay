@@ -12,11 +12,18 @@ final class AccommodationListingService
 {
     public function present(AccommodationListing $listing, bool $includeRooms = false): array
     {
-        $listing->loadMissing(['images', 'amenities', 'block.rooms.beds.allocations']);
+        $listing->loadMissing(['images', 'amenities', 'owner', 'block.rooms.beds.allocations']);
         $rooms = $listing->block?->rooms ?? collect();
         $roomRows = $rooms->map(fn (Room $room): array => $this->presentRoom($room));
-        $totalBeds = $roomRows->sum('total_beds');
-        $occupiedBeds = $roomRows->sum('occupied_beds');
+        $totalRooms = $rooms->count();
+        $totalBeds = $roomRows->sum('capacity');
+        $occupiedBeds = $roomRows->sum('occupied');
+        if ($totalBeds === 0 && $listing->room_count !== null) {
+            // Landlord listings have no bed inventory: the landlord states rooms and free rooms.
+            $totalRooms = $listing->room_count;
+            $totalBeds = $listing->room_count;
+            $occupiedBeds = max(0, $listing->room_count - (int) $listing->rooms_available);
+        }
         $vacancies = max(0, $totalBeds - $occupiedBeds);
 
         $result = [
@@ -43,6 +50,13 @@ final class AccommodationListingService
             'distance' => $listing->distance,
             'travel_time' => $listing->travel_time,
             'status' => $listing->status,
+            'verified' => $listing->status === 'published' && $listing->verified_at !== null,
+            'verified_at' => $listing->verified_at,
+            'review_note' => $listing->review_note,
+            'owner_id' => $listing->owner_id,
+            'listed_by' => $listing->owner ? $listing->owner->name : 'Daystar Residence',
+            'room_count' => $listing->room_count,
+            'rooms_available' => $listing->rooms_available,
             'gallery' => $listing->images->pluck('image_path')->values(),
             'gallery_urls' => $listing->images->map(fn ($image): string => $this->imageUrl($listing, (string) $image->image_path, (int) $image->id))->values(),
             'images' => $listing->images->map(fn ($image): array => [
@@ -52,7 +66,7 @@ final class AccommodationListingService
             ])->values(),
             'amenities' => $listing->amenities->pluck('name')->values(),
             'block' => $listing->block ? ['id' => $listing->block->id, 'name' => $listing->block->name, 'code' => $listing->block->code] : null,
-            'total_rooms' => $rooms->count(),
+            'total_rooms' => $totalRooms,
             'total_beds' => $totalBeds,
             'occupied_beds' => $occupiedBeds,
             'available_beds' => $vacancies,

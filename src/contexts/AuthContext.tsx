@@ -16,6 +16,9 @@ interface AuthContextValue {
   login: (payload: LoginPayload) => Promise<SafeStayUser>;
   logout: () => Promise<void>;
   clearError: () => void;
+  /** Starts a session from a token issued by sign-up or an emailed code. */
+  signInWithToken: (token: string) => Promise<SafeStayUser>;
+  setUser: (user: SafeStayUser) => void;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
@@ -73,6 +76,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const signInWithToken = useCallback(async (token: string) => {
+    localStorage.setItem(TOKEN_KEY, token);
+    const current = await authApi.currentUser();
+    setUser(current);
+    localStorage.setItem(USER_KEY, JSON.stringify(current));
+    return current;
+  }, []);
+
+  const replaceUser = useCallback((next: SafeStayUser) => {
+    setUser(next);
+    localStorage.setItem(USER_KEY, JSON.stringify(next));
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       if (localStorage.getItem(TOKEN_KEY)) await authApi.logout();
@@ -82,8 +98,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clear]);
 
   const value = useMemo(
-    () => ({ user, loading, error, login, logout, clearError: () => setError("") }),
-    [user, loading, error, login, logout],
+    () => ({ user, loading, error, login, logout, clearError: () => setError(""), signInWithToken, setUser: replaceUser }),
+    [user, loading, error, login, logout, signInWithToken, replaceUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

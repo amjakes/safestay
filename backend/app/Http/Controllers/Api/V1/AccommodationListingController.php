@@ -88,8 +88,8 @@ final class AccommodationListingController extends Controller
     public function publish(Request $request, int $listing): JsonResponse
     {
         $item = AccommodationListing::query()->findOrFail($listing);
-        abort_unless($item->accommodation_block_id !== null, 422, 'Assign an accommodation block before publishing.');
-        $item->update(['status' => 'published']);
+        abort_unless($item->accommodation_block_id !== null || $item->owner_id !== null, 422, 'Assign an accommodation block before publishing.');
+        $item->update(['status' => 'published', 'verified_at' => $item->verified_at ?? now(), 'review_note' => null]);
         app(\App\Services\AuditLogger::class)->record('accommodation_listing.published', $item, [], $request);
 
         return ApiResponse::success($this->listings->present($item), 'Listing published.');
