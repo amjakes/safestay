@@ -70,14 +70,29 @@ export interface VacancyMetrics {
   fully_occupied_properties: number;
 }
 
+/**
+ * When the site is online without an API server (VITE_API_URL not set), public pages read
+ * a saved copy of the listings from /data. Set VITE_API_URL once the server is hosted.
+ */
+export const usingSavedListings = !import.meta.env.VITE_API_URL && typeof window !== "undefined" && !["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+async function savedCopy<T>(path: string): Promise<T> {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error("This place could not be found.");
+  return ((await response.json()) as { data: T }).data;
+}
+
 export const accommodationApi = {
   async publicListings() {
+    if (usingSavedListings) return savedCopy<AccommodationListing[]>("/data/listings.json");
     return unwrap(await api.get<{ data: AccommodationListing[] }>("/public/listings", { baseURL: apiRoot }));
   },
   async publicListing(id: number | string) {
+    if (usingSavedListings) return (await savedCopy<AccommodationListing[]>("/data/listings.json")).find((item) => String(item.id) === String(id)) ?? Promise.reject(new Error("This place could not be found."));
     return unwrap(await api.get<{ data: AccommodationListing }>(`/public/listings/${id}`, { baseURL: apiRoot }));
   },
   async publicVacancies(id: number | string) {
+    if (usingSavedListings) return savedCopy<AccommodationListing>(`/data/vacancies/${encodeURIComponent(String(id))}.json`);
     return unwrap(await api.get<{ data: AccommodationListing }>(`/public/listings/${id}/vacancies`, { baseURL: apiRoot }));
   },
   async adminListings(params: Record<string, string | number> = {}) {
